@@ -23,6 +23,9 @@ class CheckerTest extends TestCase
                 'mail2.from.com' => [
                     'v=spf1 -all exp=_exp.%{d}',
                 ],
+                'mail3.from.com' => [
+                    'v=spf1 -all unknown=modifier exp=_exp.mail1.from.com',
+                ],
                 '_exp.mail1.from.com' => [
                     '%{l}%_access%_denied%_at%_%{o}%_via%_%{dr}',
                 ],
@@ -263,6 +266,15 @@ class CheckerTest extends TestCase
                 Mechanism\AMechanism::class,
                 '',
                 '/^$/i',
+            ],
+            // 20
+            [
+                $resolver,
+                new Environment('127.0.0.1', $environment->getHeloDomain(), 'john-doe.jr@mail3.from.com', $environment->getCheckerDomain()),
+                Result::CODE_FAIL,
+                Mechanism\AllMechanism::class,
+                'john-doe.jr access denied at mail3.from.com via com.from.mail1._exp',
+                '/^$/',
             ],
         ];
     }
