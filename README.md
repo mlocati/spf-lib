@@ -11,7 +11,7 @@ This PHP library allows you to:
 - create the value of a TXT record
 - check if domains and IP addresses satisfy the SPF records
 
-The implementation is based on [RFC 7208](https://tools.ietf.org/html/rfc7208).
+The implementation is based on [RFC 7208](https://www.rfc-editor.org/rfc/rfc7208).
 
 AFAIK this is the only PHP library that passes the [Open SPF Test Suite for RFC 7208](http://www.open-spf.org/Test_Suite/).
 
@@ -21,13 +21,13 @@ This library supports any PHP from PHP 7.1 to 8.6.
 
 Here's a very simplified short description of the purpose of the SPF protocol.
 
-When an email client contacts an email server in order to delivery an email message, the email server has this information:
+When an email client contacts an email server in order to deliver an email message, the email server has this information:
 
 1. the IP address of the email client that is sending the email
 2. the domain that the email client specified at the beginning of the SMTP delivery (after the `HELO`/`EHLO` SMTP command)
 3. the sender email address (as specified in the `MAIL FROM` SMTP command)
 
-The email server can use the SPF protocol to determine if the client is allowed or not to send email addresses with the specified domains (the `HELO`/`EHLO` domain and/or the domain after the `@` in the `MAIL FROM` email address).
+The email server can use the SPF protocol to determine if the client is allowed or not to send emails with the specified domains (the `HELO`/`EHLO` domain and/or the domain after the `@` in the `MAIL FROM` email address).
 
 This is done by querying the SPF DNS records of the domain(s) being checked, which can tell the server if the client is allowed/non-allowed/probably not allowed to send the email.
 
@@ -72,7 +72,7 @@ Otherwise you can specify an empty string in the related `Environment` construct
 
 `$checkResult` is an instance of `SPFLib\Check\Result`, that provides:
 
-- the check result (`$checkResult->getCode()`), which is one of the [values specified in the RFC](https://tools.ietf.org/html/rfc7208#section-2.6).
+- the check result (`$checkResult->getCode()`), which is one of the [values specified in the RFC](https://www.rfc-editor.org/rfc/rfc7208#section-2.6).
 - the identity the result refers to (`$checkResult->getIdentity()`): `\SPFLib\Check\Result::IDENTITY_HELO`, `\SPFLib\Check\Result::IDENTITY_MAILFROM`, or an empty string if no identity has been checked
 - the SPF mechanism that provided the result, if available (`$checkResult->getMatchedMechanism()`)
 - the failure description, if provided by the SPF records (`$checkResult->getFailExplanation()`)
@@ -125,7 +125,7 @@ foreach ($record->getMechanisms() as $mechanism) {
     // do your stuff
 }
 // List all modifiers
-foreach ($record->getModifiers() as $modifiers) {
+foreach ($record->getModifiers() as $modifier) {
     // do your stuff
 }
 ```
@@ -200,7 +200,7 @@ Please note that every item in the array returned by the `validate` method is an
 
 ### Checking problems with an SPF record in real world
 
-The `SemanticValidator` only looks for issues in an SPF record, without inspecting include (or redirected-to) records.
+The `SemanticValidator` only looks for issues in an SPF record, without inspecting included (or redirected-to) records.
 
 In order to check an SPF record and all the referenced records you can use the `OnlineSemanticValidator`:
 
@@ -209,7 +209,7 @@ $validator = new \SPFLib\OnlineSemanticValidator();
 // Check an online domain
 $issues = $validator->validateDomain('example.org');
 // Check a raw SPF record
-$issues = $validator->validateRawRecord('v=spf1 include:_sfp.example.org -all');
+$issues = $validator->validateRawRecord('v=spf1 include:_spf.example.org -all');
 // Check an SPFLib\Record instance ($record in this case)
 $issues = $validator->validateRecord($record);
 ```
@@ -234,7 +234,7 @@ $validator = new \SPFLib\OnlineSemanticValidator();
 // Get the DNS lookups for an online domain
 $lookups = $validator->getLookupsForDomain('example.org');
 // Get the DNS lookups for a raw SPF record
-$lookups = $validator->getLookupsForRawRecord('v=spf1 include:_sfp.example.org -all');
+$lookups = $validator->getLookupsForRawRecord('v=spf1 include:_spf.example.org -all');
 // Get the DNS lookups for an SPFLib\Record instance ($record in this case)
 $lookups = $validator->getLookupsForRecord($record);
 ```
