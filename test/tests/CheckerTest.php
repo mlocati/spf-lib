@@ -331,9 +331,16 @@ class CheckerTest extends TestCase
                 Result::CODE_PASS,
                 Result::IDENTITY_MAILFROM,
             ],
-            'HELO replaces MAIL FROM' => [
+            'HELO pass does not replace MAIL FROM' => [
                 $resolver,
                 new Environment('10.20.30.40', 'pass.spf.com', 'john@neutral.spf.com'),
+                $both,
+                Result::CODE_NEUTRAL,
+                Result::IDENTITY_MAILFROM,
+            ],
+            'empty MAIL FROM' => [
+                $resolver,
+                new Environment('10.20.30.40', 'pass.spf.com', ''),
                 $both,
                 Result::CODE_PASS,
                 Result::IDENTITY_HELO,
@@ -362,6 +369,52 @@ class CheckerTest extends TestCase
     {
         $checker = new Checker($dnsResolver);
         $actualResult = $checker->check($environment, $flags);
+        $this->assertSame($expectedResultCode, $actualResult->getCode());
+        $this->assertSame($expectedIdentity, $actualResult->getIdentity());
+    }
+
+    public function provideCombinationCases(): array
+    {
+        $codes = [Result::CODE_NONE, Result::CODE_NEUTRAL, Result::CODE_SOFTFAIL, Result::CODE_FAIL, Result::CODE_PASS];
+        $inconclusiveCodes = [Result::CODE_NONE, Result::CODE_NEUTRAL, Result::CODE_SOFTFAIL];
+        $result = [];
+        foreach ($codes as $mailFromCode) {
+            foreach ($codes as $heloCode) {
+                $heloWins = $heloCode === Result::CODE_FAIL && in_array($mailFromCode, $inconclusiveCodes, true);
+                $result["MAIL FROM {$mailFromCode}, HELO {$heloCode}"] = [
+                    $mailFromCode,
+                    $heloCode,
+                    $heloWins ? Result::CODE_FAIL : $mailFromCode,
+                    $heloWins ? Result::IDENTITY_HELO : Result::IDENTITY_MAILFROM,
+                ];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @dataProvider provideCombinationCases
+     */
+    public function testCombination(string $mailFromCode, string $heloCode, string $expectedResultCode, string $expectedIdentity): void
+    {
+        $resolver = FakeDnsResoler::create()
+            ->setFakeTXTRecords([
+                'neutral.mailfrom.com' => ['v=spf1 ?all'],
+                'softfail.mailfrom.com' => ['v=spf1 ~all'],
+                'fail.mailfrom.com' => ['v=spf1 -all'],
+                'pass.mailfrom.com' => ['v=spf1 +all'],
+                'neutral.helo.com' => ['v=spf1 ?all'],
+                'softfail.helo.com' => ['v=spf1 ~all'],
+                'fail.helo.com' => ['v=spf1 -all'],
+                'pass.helo.com' => ['v=spf1 +all'],
+            ])
+        ;
+        $environment = new Environment('10.20.30.40', "{$heloCode}.helo.com", "john@{$mailFromCode}.mailfrom.com");
+        $checker = new Checker($resolver);
+        $this->assertSame($mailFromCode, $checker->check($environment, Checker::FLAG_CHECK_MAILFROADDRESS)->getCode());
+        $this->assertSame($heloCode, $checker->check($environment, Checker::FLAG_CHECK_HELODOMAIN)->getCode());
+        $actualResult = $checker->check($environment);
         $this->assertSame($expectedResultCode, $actualResult->getCode());
         $this->assertSame($expectedIdentity, $actualResult->getIdentity());
     }

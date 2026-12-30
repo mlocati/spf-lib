@@ -60,8 +60,14 @@ $checker = new \SPFLib\Checker();
 $checkResult = $checker->check($environment);
 ```
 
-By default, the `check()` method checks both the `HELO`/`EHLO` and the `MAIL FROM` domains (if both are available and if they are different).
-You can check just one by specifying `\SPFLib\Checker::FLAG_CHECK_HELODOMAIN` or `\SPFLib\Checker::FLAG_CHECK_MAILFROADDRESS` as the second argument of the `check()` method.
+By default, the `check()` method checks both the `HELO`/`EHLO` and the `MAIL FROM` domains, and returns the result of the `MAIL FROM` check, with two exceptions:
+
+- if the `MAIL FROM` email address is empty, you'll get the result of the `HELO`/`EHLO` check
+- if the `MAIL FROM` check is not conclusive (`none`, `neutral` or `softfail`) and the `HELO`/`EHLO` domain is different and its check fails, you'll get that `fail` result
+
+A successful `HELO`/`EHLO` check never improves the result of the `MAIL FROM` check.
+
+You can check just one by specifying `\SPFLib\Checker::FLAG_CHECK_HELODOMAIN` or `\SPFLib\Checker::FLAG_CHECK_MAILFROADDRESS` as the second argument of the `check()` method (call it twice if you need both results).
 Otherwise you can specify an empty string in the related `Environment` constructor (for example: `new Environment($ip, $domain)` will check only the `HELO`/`EHLO` domain, `new Environment($ip, '', $mailFromAddress)` will check only the domain of the `MAIL FROM` email address).
 
 `$checkResult` is an instance of `SPFLib\Check\Result`, that provides:

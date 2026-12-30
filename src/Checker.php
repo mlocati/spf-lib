@@ -94,39 +94,36 @@ class Checker
         if ($environment->getClientIP() === null) {
             return Result::create(Result::CODE_NONE)->addMessage('The IP address of the sender SMTP client is not speciified');
         }
-        if ($flags & static::FLAG_CHECK_MAILFROADDRESS) {
-            $result = $this->checkMailFrom($environment);
-        } else {
-            $result = null;
-        }
-        if ($flags & static::FLAG_CHECK_HELODOMAIN) {
-            if ($result === null) {
-                $result = $this->checkHeloDomain($environment);
-            } else {
-                switch ($result->getCode()) {
-                    case Result::CODE_PASS:
-                    case Result::CODE_FAIL:
-                    case Result::CODE_ERROR_TEMPORARY:
-                    case Result::CODE_ERROR_PERMANENT:
-                        break;
-                    default:
-                        $heloDomain = $environment->getHeloDomain();
-                        if ($heloDomain === '' || strcasecmp($heloDomain, $environment->getMailFromDomain()) !== 0) {
-                            $result2 = $this->checkHeloDomain($environment);
-                            switch ($result2->getCode()) {
-                                case Result::CODE_NONE:
-                                    break;
-                                default:
-                                    $result = $result2;
-                                    break;
-                            }
-                        }
-                        break;
-                }
+        $checkMailFrom = (bool) ($flags & static::FLAG_CHECK_MAILFROADDRESS);
+        $checkHeloDomain = (bool) ($flags & static::FLAG_CHECK_HELODOMAIN);
+        if (!$checkMailFrom) {
+            if (!$checkHeloDomain) {
+                return Result::create(Result::CODE_NONE)->addMessage('No check has been performed (as requested)');
             }
+
+            return $this->checkHeloDomain($environment);
         }
-        if ($result === null) {
-            return Result::create(Result::CODE_NONE)->addMessage('No check has been performed (as requested)');
+        if (!$checkHeloDomain) {
+            return $this->checkMailFrom($environment);
+        }
+        if ($environment->getMailFrom() === '') {
+            // @see https://tools.ietf.org/html/rfc7208#section-2.4
+            return $this->checkHeloDomain($environment);
+        }
+        $result = $this->checkMailFrom($environment);
+        switch ($result->getCode()) {
+            case Result::CODE_NONE:
+            case Result::CODE_NEUTRAL:
+            case Result::CODE_SOFTFAIL:
+                $heloDomain = $environment->getHeloDomain();
+                if ($heloDomain !== '' && strcasecmp($heloDomain, $environment->getMailFromDomain()) !== 0) {
+                    $heloResult = $this->checkHeloDomain($environment);
+                    // The HELO domain is chosen by the client: it must never improve the MAIL FROM result
+                    if ($heloResult->getCode() === Result::CODE_FAIL) {
+                        return $heloResult;
+                    }
+                }
+                break;
         }
 
         return $result;
