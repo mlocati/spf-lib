@@ -97,8 +97,8 @@ class StandardResolver implements Resolver
     public function getPTRRecords(string $domain): array
     {
         $error = 'Unknown error';
-        $records = $this->callWithErrorHandler(static function () use ($domain) {
-            return dns_get_record($domain, DNS_PTR);
+        $records = $this->callWithErrorHandler(function () use ($domain) {
+            return dns_get_record($this->makeAbsolute($domain), DNS_PTR);
         }, $error);
         if ($records === false) {
             throw new DNSResolutionException($domain, "Failed to get the PTR records for {$domain}: {$error}");
@@ -162,6 +162,14 @@ class StandardResolver implements Resolver
             throw new DNSResolutionException($domain, "The domain '{$domain}' is not valid");
         }
 
-        return $actualDomain;
+        return $this->makeAbsolute($actualDomain);
+    }
+
+    /**
+     * The system resolver may append its search domains to the names that don't end with a dot.
+     */
+    protected function makeAbsolute(string $domain): string
+    {
+        return substr($domain, -1) === '.' ? $domain : "{$domain}.";
     }
 }

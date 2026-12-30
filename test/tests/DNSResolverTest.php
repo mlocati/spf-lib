@@ -23,10 +23,44 @@ class DNSResolverTest extends TestCase
         self::$resolver = new StandardResolver();
     }
 
-    public function testSuccess(): void
+    public function provideValidDomainNames(): array
     {
-        $txts = self::$resolver->getTXTRecords('gmail.com');
+        return [
+            ['gmail.com'],
+            ['gmail.com.'],
+        ];
+    }
+
+    /**
+     * @dataProvider provideValidDomainNames
+     */
+    public function testSuccess(string $domain): void
+    {
+        $txts = self::$resolver->getTXTRecords($domain);
         $this->assertNotSame([], $txts);
+    }
+
+    public function provideAbsoluteDomainNames(): array
+    {
+        return [
+            ['example.com', 'example.com.'],
+            ['example.com.', 'example.com.'],
+            ['1.2.3.4._spf.example.com', '1.2.3.4._spf.example.com.'],
+        ];
+    }
+
+    /**
+     * @dataProvider provideAbsoluteDomainNames
+     */
+    public function testAbsoluteDomainNames(string $domain, string $expected): void
+    {
+        $resolver = new class() extends StandardResolver {
+            public function normalize(string $domain): string
+            {
+                return $this->normalizeDomain($domain);
+            }
+        };
+        $this->assertSame($expected, $resolver->normalize($domain));
     }
 
     public function provideInvalidDomainNames(): array
