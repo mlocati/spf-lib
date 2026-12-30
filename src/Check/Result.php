@@ -61,6 +61,24 @@ class Result
     public const CODE_ERROR_PERMANENT = 'permerror';
 
     /**
+     * Checked identity: the domain specified in the "HELO" (or EHLO) MTA command.
+     *
+     * @var string
+     *
+     * @see https://tools.ietf.org/html/rfc7208#section-9.1
+     */
+    public const IDENTITY_HELO = 'helo';
+
+    /**
+     * Checked identity: the email address specified in the "MAIL FROM" MTA command.
+     *
+     * @var string
+     *
+     * @see https://tools.ietf.org/html/rfc7208#section-9.1
+     */
+    public const IDENTITY_MAILFROM = 'mailfrom';
+
+    /**
      * The result code of the check.
      *
      * @var string the value of one of the Result::CODE_... constants
@@ -87,6 +105,13 @@ class Result
      * @var string
      */
     private $failExplanation = '';
+
+    /**
+     * The identity the result refers to.
+     *
+     * @var string the value of one of the Result::IDENTITY_... constants (empty string if no identity has been checked)
+     */
+    private $identity = '';
 
     /**
      * Initialize the instance.
@@ -189,5 +214,29 @@ class Result
     public function getFailExplanation(): string
     {
         return $this->failExplanation;
+    }
+
+    /**
+     * Set the identity the result refers to.
+     *
+     * @param string $value the value of one of the Result::IDENTITY_... constants (empty string if no identity has been checked)
+     *
+     * @return $this
+     */
+    public function setIdentity(string $value): self
+    {
+        $this->identity = $value;
+
+        return $this;
+    }
+
+    /**
+     * Get the identity the result refers to.
+     *
+     * @return string the value of one of the Result::IDENTITY_... constants (empty string if no identity has been checked)
+     */
+    public function getIdentity(): string
+    {
+        return $this->identity;
     }
 }
