@@ -19,7 +19,7 @@ jobs:
       matrix:
         php-version:
           - '7.1'
-          - '8.4'
+          - '8.6'
     steps:
       -
         name: Setup PHP
@@ -31,9 +31,7 @@ jobs:
           tools: none
       -
         name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
+        uses: actions/checkout@v7
       -
         name: Check syntax
         uses: mlocati/check-php-syntax@v1
@@ -53,9 +51,7 @@ jobs:
           coverage: none
       -
         name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
+        uses: actions/checkout@v7
       -
         name: Check coding style
         run: php-cs-fixer fix --dry-run --using-cache=no --diff --show-progress=none --verbose --no-interaction --ansi
@@ -79,17 +75,15 @@ jobs:
           - '8.2'
           - '8.3'
           - '8.4'
+          - '8.5'
+          - '8.6'
         include:
           - php-version: '8.4'
             operating-system: ubuntu-latest
             code-coverage: xdebug
           - php-version: '7.1'
-            operating-system: macos-latest
-          - php-version: '7.1'
             operating-system: windows-latest
-          - php-version: '8.4'
-            operating-system: macos-latest
-          - php-version: '8.4'
+          - php-version: '8.5'
             operating-system: windows-latest
     runs-on: ${{ matrix.operating-system }}
     steps:
@@ -102,9 +96,7 @@ jobs:
           coverage: ${{ matrix.code-coverage }}
       -
         name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
+        uses: actions/checkout@v7
       -
         name: Install dependencies
         run: composer update --no-progress --optimize-autoloader --ansi --no-interaction
@@ -119,7 +111,7 @@ jobs:
       -
         name: Upload code coverage
         if: matrix.code-coverage
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           files: code-coverage.xml
           flags: unittests
