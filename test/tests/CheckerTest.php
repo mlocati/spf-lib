@@ -72,8 +72,7 @@ class CheckerTest extends TestCase
         $environment = new Environment('10.20.30.40', 'helo.ehlo.domain', 'john-doe.jr@mail.from.com');
 
         return [
-            // 0
-            [
+            'no check requested' => [
                 $emptyResolver,
                 $environment,
                 Result::CODE_NONE,
@@ -82,8 +81,7 @@ class CheckerTest extends TestCase
                 '/\bNo check/i',
                 0,
             ],
-            // 1
-            [
+            'missing client IP' => [
                 $emptyResolver,
                 new Environment('', $environment->getHeloDomain(), $environment->getMailFrom(), $environment->getCheckerDomain()),
                 Result::CODE_NONE,
@@ -91,8 +89,7 @@ class CheckerTest extends TestCase
                 '',
                 '/ip address.+not speciified/i',
             ],
-            // 2
-            [
+            'empty MAIL FROM' => [
                 $emptyResolver,
                 new Environment($environment->getClientIP(), $environment->getHeloDomain(), '', $environment->getCheckerDomain()),
                 Result::CODE_NONE,
@@ -100,8 +97,7 @@ class CheckerTest extends TestCase
                 '',
                 '/domain.+empty/',
             ],
-            // 3
-            [
+            'empty HELO domain' => [
                 $emptyResolver,
                 new Environment($environment->getClientIP(), '', $environment->getMailFrom(), $environment->getCheckerDomain()),
                 Result::CODE_NONE,
@@ -110,8 +106,7 @@ class CheckerTest extends TestCase
                 '/domain.+empty/',
                 Checker::FLAG_CHECK_HELODOMAIN,
             ],
-            // 4
-            [
+            'no SPF record' => [
                 $emptyResolver,
                 $environment,
                 Result::CODE_NONE,
@@ -119,8 +114,7 @@ class CheckerTest extends TestCase
                 '',
                 '/\bno spf\b.*\brecord.? found/i',
             ],
-            // 5
-            [
+            'pass on ip4' => [
                 $resolver,
                 new Environment($environment->getClientIP(), $environment->getHeloDomain(), 'john-doe.jr@mail1.from.com', $environment->getCheckerDomain()),
                 Result::CODE_PASS,
@@ -128,8 +122,7 @@ class CheckerTest extends TestCase
                 '',
                 '/^$/',
             ],
-            // 6
-            [
+            'fail with explanation' => [
                 $resolver,
                 new Environment('127.0.0.1', $environment->getHeloDomain(), 'john-doe.jr@mail1.from.com', $environment->getCheckerDomain()),
                 Result::CODE_FAIL,
@@ -137,17 +130,15 @@ class CheckerTest extends TestCase
                 'john-doe.jr access denied at mail1.from.com via com.from.mail1._exp',
                 '/^$/',
             ],
-            // 7
-            [
+            'softfail without explanation' => [
                 $resolver,
                 new Environment('::3', $environment->getHeloDomain(), 'john-doe.jr@mail1.from.com', $environment->getCheckerDomain()),
                 Result::CODE_SOFTFAIL,
                 Mechanism\Ip6Mechanism::class,
-                'john-doe.jr access denied at mail1.from.com via com.from.mail1._exp',
+                '',
                 '/^$/',
             ],
-            // 8
-            [
+            'too many DNS lookups' => [
                 $resolver,
                 new Environment($environment->getClientIP(), $environment->getHeloDomain(), 'john-doe.jr@recursive1.recdomain.com', $environment->getCheckerDomain()),
                 Result::CODE_ERROR_PERMANENT,
@@ -155,8 +146,7 @@ class CheckerTest extends TestCase
                 '',
                 '/Too many DNS lookups/i',
             ],
-            // 9
-            [
+            'MAIL FROM fail, same HELO domain' => [
                 $resolver,
                 new Environment('::a', 'mail1.from.com', 'john-doe.jr@mail1.from.com', $environment->getCheckerDomain()),
                 Result::CODE_FAIL,
@@ -165,8 +155,7 @@ class CheckerTest extends TestCase
                 '/^$/',
                 Checker::FLAG_CHECK_MAILFROADDRESS | Checker::FLAG_CHECK_HELODOMAIN,
             ],
-            // 10
-            [
+            'MAIL FROM fail, other HELO domain' => [
                 $resolver,
                 new Environment('::a', 'mail2.from.com', 'john-doe.jr@mail1.from.com', $environment->getCheckerDomain()),
                 Result::CODE_FAIL,
@@ -175,8 +164,7 @@ class CheckerTest extends TestCase
                 '/^$/',
                 Checker::FLAG_CHECK_MAILFROADDRESS | Checker::FLAG_CHECK_HELODOMAIN,
             ],
-            // 11
-            [
+            'fail with missing explanation record' => [
                 $resolver,
                 new Environment($environment->getClientIP(), 'mail1.from.com', 'john-doe.jr@mail2.from.com', $environment->getCheckerDomain()),
                 Result::CODE_FAIL,
@@ -185,8 +173,7 @@ class CheckerTest extends TestCase
                 '/no TXT records\b.*\b_exp.mail2.from.com\b/',
                 Checker::FLAG_CHECK_MAILFROADDRESS | Checker::FLAG_CHECK_HELODOMAIN,
             ],
-            // 12
-            [
+            'duplicate redirect' => [
                 $resolver,
                 new Environment($environment->getClientIP(), $environment->getHeloDomain(), 'john-doe.jr@invalid.spf.com', $environment->getCheckerDomain()),
                 Result::CODE_ERROR_PERMANENT,
@@ -194,8 +181,7 @@ class CheckerTest extends TestCase
                 '',
                 "/'redirect' modifier.+more than once/i",
             ],
-            // 13
-            [
+            'neutral' => [
                 $resolver,
                 new Environment($environment->getClientIP(), $environment->getHeloDomain(), 'john-doe.jr@neutral.spf.com', $environment->getCheckerDomain()),
                 Result::CODE_NEUTRAL,
@@ -203,8 +189,7 @@ class CheckerTest extends TestCase
                 '',
                 '/^$/',
             ],
-            // 14
-            [
+            'redirect to missing record' => [
                 $resolver,
                 new Environment($environment->getClientIP(), $environment->getHeloDomain(), 'john-doe.jr@redirect.to.notexisting', $environment->getCheckerDomain()),
                 Result::CODE_ERROR_PERMANENT,
@@ -212,8 +197,7 @@ class CheckerTest extends TestCase
                 '',
                 "/redirect\b.+\b(didn't|did not) return a response code/i",
             ],
-            // 15
-            [
+            'empty record' => [
                 $resolver,
                 new Environment($environment->getClientIP(), $environment->getHeloDomain(), 'john-doe.jr@empty.spf.com', $environment->getCheckerDomain()),
                 Result::CODE_NEUTRAL,
@@ -221,8 +205,7 @@ class CheckerTest extends TestCase
                 '',
                 "/\bNo mechanism.*\b(matched|found).*\bno\b.*\bredirect/i",
             ],
-            // 16
-            [
+            'too many DNS lookups on HELO' => [
                 $resolver,
                 new Environment($environment->getClientIP(), 'recursive2.recdomain.com', 'john-doe.jr@recursive1.recdomain.com', $environment->getCheckerDomain()),
                 Result::CODE_ERROR_PERMANENT,
@@ -231,8 +214,7 @@ class CheckerTest extends TestCase
                 '/Too many DNS lookups/i',
                 Checker::FLAG_CHECK_HELODOMAIN,
             ],
-            // 17
-            [
+            'a mechanism, other IP version' => [
                 $resolver,
                 new Environment($environment->getClientIP(), $environment->getHeloDomain(), 'john-doe.jr@a.default.spf.com', $environment->getCheckerDomain()),
                 Result::CODE_NEUTRAL,
@@ -240,8 +222,7 @@ class CheckerTest extends TestCase
                 '',
                 "/\bNo mechanism.*\b(matched|found).*\bno\b.*\bredirect/i",
             ],
-            // 18
-            [
+            'a mechanism, same IP' => [
                 $resolver,
                 new Environment('a:b::c:d', $environment->getHeloDomain(), 'john-doe.jr@a.default.spf.com', $environment->getCheckerDomain()),
                 Result::CODE_PASS,
@@ -249,8 +230,7 @@ class CheckerTest extends TestCase
                 '',
                 '/^$/i',
             ],
-            // 19
-            [
+            'a mechanism, other IP' => [
                 $resolver,
                 new Environment('a:b::c:1', $environment->getHeloDomain(), 'john-doe.jr@a.default.spf.com', $environment->getCheckerDomain()),
                 Result::CODE_NEUTRAL,
@@ -258,8 +238,7 @@ class CheckerTest extends TestCase
                 '',
                 "/\bNo mechanism.*\b(matched|found).*\bno\b.*\bredirect/i",
             ],
-            // 19
-            [
+            'a mechanism with CIDR' => [
                 $resolver,
                 new Environment('a:b::c:1', $environment->getHeloDomain(), 'john-doe.jr@a.cidr.spf.com', $environment->getCheckerDomain()),
                 Result::CODE_PASS,
@@ -267,8 +246,7 @@ class CheckerTest extends TestCase
                 '',
                 '/^$/i',
             ],
-            // 20
-            [
+            'exp after unknown modifier' => [
                 $resolver,
                 new Environment('127.0.0.1', $environment->getHeloDomain(), 'john-doe.jr@mail3.from.com', $environment->getCheckerDomain()),
                 Result::CODE_FAIL,
