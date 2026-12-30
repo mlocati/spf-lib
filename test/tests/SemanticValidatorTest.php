@@ -38,7 +38,7 @@ class SemanticValidatorTest extends TestCase
             ['v=spf1 all'],
             ['v=spf1 redirect=foo.bar'],
             ['v=spf1 mx redirect=foo.bar'],
-            ['v=spf1 mx exp=baz'],
+            ['v=spf1 mx all exp=baz'],
             ['v=spf1 mx redirect=foo.bar exp=baz'],
         ];
     }
@@ -75,10 +75,35 @@ class SemanticValidatorTest extends TestCase
                 ],
             ],
             [
-                'v=spf1 ptr:foo.bar',
+                'v=spf1 ptr:foo.bar all',
                 [
                     Issue::CODE_SHOULD_AVOID_PTR,
                 ],
+            ],
+            [
+                'v=spf1 ip4:1.2.3.4',
+                [
+                    Issue::CODE_NOT_EXPLICITLY_TERMINATED,
+                ],
+            ],
+            [
+                'v=spf1',
+                [
+                    Issue::CODE_NOT_EXPLICITLY_TERMINATED,
+                ],
+            ],
+            [
+                'v=spf1 mx exp=baz',
+                [
+                    Issue::CODE_NOT_EXPLICITLY_TERMINATED,
+                ],
+                Issue::LEVEL_NOTICE,
+            ],
+            [
+                'v=spf1 ip4:1.2.3.4',
+                [
+                ],
+                Issue::LEVEL_WARNING,
             ],
             [
                 'v=spf1 exp=1 -all',
@@ -152,7 +177,7 @@ class SemanticValidatorTest extends TestCase
                 Issue::LEVEL_FATAL,
             ],
             [
-                'v=spf1 mx include=foo',
+                'v=spf1 mx all include=foo',
                 [
                     Issue::CODE_UNKNOWN_MODIFIER,
                 ],

@@ -156,6 +156,9 @@ class OnlineSemanticValidator
         if (!isset($state['parentParsedDomains'])) {
             $state['parentParsedDomains'] = [];
         }
+        if (!isset($state['includeDepth'])) {
+            $state['includeDepth'] = 0;
+        }
         $state['record'] = $record;
         $state['subRecordsDNSLookups'] = [];
         if ($record === null) {
@@ -181,6 +184,10 @@ class OnlineSemanticValidator
         }
         $result = [];
         foreach ($this->getSemanticValidator()->validate($record, null) as $offlineIssue) {
+            // For an included record, not matching is the same as a neutral result
+            if ($state['includeDepth'] > 0 && $offlineIssue->getCode() === OnlineIssue::CODE_NOT_EXPLICITLY_TERMINATED) {
+                continue;
+            }
             $result[] = OnlineIssue::fromOfflineIssue($offlineIssue, $domain);
         }
 
@@ -193,7 +200,9 @@ class OnlineSemanticValidator
                         $result[] = new OnlineIssue($domain, '', $record, OnlineIssue::CODE_DOMAIN_WITH_PLACEHOLDER, "The mechanism {$mechanism} includes a placeholder: its SPF record has not been parsed.", OnlineIssue::LEVEL_NOTICE);
                         $dnsLookup = null;
                     } else {
+                        $state['includeDepth']++;
                         $result = array_merge($result, $this->validate((string) $mechanism->getDomainSpec(), null, $state));
+                        $state['includeDepth']--;
                         $lookupRecord = isset($state['record']) ? (string) $state['record'] : null;
                         $dnsLookup = new OnlineDnsLookup((string) $mechanism, $lookupRecord);
                         foreach ($state['subRecordsDNSLookups'] as $subRecordsDNSLookup) {
