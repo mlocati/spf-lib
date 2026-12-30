@@ -133,6 +133,50 @@ class OnlineSemanticValidatorTest extends TestCase
                 OnlineIssue::LEVEL_WARNING,
             ],
             [
+                'test.example.org',
+                [OnlineIssue::CODE_NOT_EXPLICITLY_TERMINATED],
+                ['test.example.org' => ['v=spf1 ip4:1.2.3.4']],
+            ],
+            [
+                'test.example.org',
+                [],
+                ['test.example.org' => ['v=spf1 ip4:1.2.3.4']],
+                OnlineIssue::LEVEL_WARNING,
+            ],
+            [
+                'test1.example.org',
+                [OnlineIssue::CODE_NOT_EXPLICITLY_TERMINATED],
+                [
+                    'test1.example.org' => ['v=spf1 redirect=test2.example.org'],
+                    'test2.example.org' => ['v=spf1 ip4:1.2.3.4'],
+                ],
+            ],
+            [
+                'test1.example.org',
+                [],
+                [
+                    'test1.example.org' => ['v=spf1 include:test2.example.org -all'],
+                    'test2.example.org' => ['v=spf1 ip4:1.2.3.4'],
+                ],
+            ],
+            [
+                'test1.example.org',
+                [],
+                [
+                    'test1.example.org' => ['v=spf1 include:test2.example.org -all'],
+                    'test2.example.org' => ['v=spf1 redirect=test3.example.org'],
+                    'test3.example.org' => ['v=spf1 ip4:1.2.3.4'],
+                ],
+            ],
+            [
+                'test1.example.org',
+                [OnlineIssue::CODE_NOT_EXPLICITLY_TERMINATED],
+                [
+                    'test1.example.org' => ['v=spf1 include:test2.example.org'],
+                    'test2.example.org' => ['v=spf1 ip4:1.2.3.4 -all'],
+                ],
+            ],
+            [
                 'test1.example.org',
                 [OnlineIssue::CODE_TOO_MANY_DNS_LOOKUPS_ONLINE],
                 [

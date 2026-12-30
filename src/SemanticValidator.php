@@ -54,6 +54,7 @@ class SemanticValidator
             $this->checkMaxDNSLookups($record),
             $this->checkAllIsLastMechanism($record),
             $this->checkAllAndRedirect($record),
+            $this->checkExplicitTermination($record),
             $this->checkNoPtr($record),
             $this->checkNoValidatedDomain($record),
             $this->checkModifiersPosition($record),
@@ -173,6 +174,34 @@ class SemanticValidator
         }
 
         return [];
+    }
+
+    /**
+     * @return \SPFLib\Semantic\Issue[]
+     *
+     * @see https://tools.ietf.org/html/rfc7208#section-4.7
+     */
+    protected function checkExplicitTermination(Record $record): array
+    {
+        foreach ($record->getMechanisms() as $mechanism) {
+            if ($mechanism instanceof Mechanism\AllMechanism) {
+                return [];
+            }
+        }
+        foreach ($record->getModifiers() as $modifier) {
+            if ($modifier instanceof Modifier\RedirectModifier) {
+                return [];
+            }
+        }
+
+        return [
+            new Issue(
+                $record,
+                Issue::CODE_NOT_EXPLICITLY_TERMINATED,
+                "The record should be terminated with the '" . Mechanism\AllMechanism::HANDLE . "' mechanism or with the '" . Modifier\RedirectModifier::HANDLE . "' modifier (when no mechanism matches, the result is neutral)",
+                Issue::LEVEL_NOTICE
+            ),
+        ];
     }
 
     /**

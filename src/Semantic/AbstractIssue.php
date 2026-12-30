@@ -66,6 +66,13 @@ abstract class AbstractIssue
     public const CODE_SHOULD_AVOID_VALIDATED_DOMAIN_MACRO = 8;
 
     /**
+     * Semantic warning code: the record should be terminated with the 'all' mechanism or with the 'redirect' modifier.
+     *
+     * @var int
+     */
+    public const CODE_NOT_EXPLICITLY_TERMINATED = 9;
+
+    /**
      * Issue level: notice (can be ignored).
      *
      * @var int
