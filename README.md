@@ -64,9 +64,10 @@ By default, the `check()` method checks both the `HELO`/`EHLO` and the `MAIL FRO
 You can check just one by specifying `\SPFLib\Checker::FLAG_CHECK_HELODOMAIN` or `\SPFLib\Checker::FLAG_CHECK_MAILFROADDRESS` as the second argument of the `check()` method.
 Otherwise you can specify an empty string in the related `Environment` constructor (for example: `new Environment($ip, $domain)` will check only the `HELO`/`EHLO` domain, `new Environment($ip, '', $mailFromAddress)` will check only the domain of the `MAIL FROM` email address).
 
-`$checkResult` is an instance of `SPFLib\Term\Mechanism\Result`, that provides:
+`$checkResult` is an instance of `SPFLib\Check\Result`, that provides:
 
 - the check result (`$checkResult->getCode()`), which is one of the [values specified in the RFC](https://tools.ietf.org/html/rfc7208#section-2.6).
+- the identity the result refers to (`$checkResult->getIdentity()`): `\SPFLib\Check\Result::IDENTITY_HELO`, `\SPFLib\Check\Result::IDENTITY_MAILFROM`, or an empty string if no identity has been checked
 - the SPF mechanism that provided the result, if available (`$checkResult->getMatchedMechanism()`)
 - the failure description, if provided by the SPF records (`$checkResult->getFailExplanation()`)
 - optional relevant messages from the check process (`$checkResult->getMessages()`)

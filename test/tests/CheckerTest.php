@@ -280,4 +280,89 @@ class CheckerTest extends TestCase
         }
         $this->assertRegularExpression($expectedMessagesRegex, implode("\n", $actualResult->getMessages()));
     }
+
+    public function provideIdentityCases(): array
+    {
+        $resolver = FakeDnsResoler::create()
+            ->setFakeTXTRecords([
+                'neutral.spf.com' => [
+                    'v=spf1 ?all',
+                ],
+                'pass.spf.com' => [
+                    'v=spf1 +all',
+                ],
+            ])
+        ;
+        $both = Checker::FLAG_CHECK_MAILFROADDRESS | Checker::FLAG_CHECK_HELODOMAIN;
+
+        return [
+            'no check requested' => [
+                $resolver,
+                new Environment('10.20.30.40', 'pass.spf.com', 'john@pass.spf.com'),
+                0,
+                Result::CODE_NONE,
+                '',
+            ],
+            'missing client IP' => [
+                $resolver,
+                new Environment('', 'pass.spf.com', 'john@pass.spf.com'),
+                $both,
+                Result::CODE_NONE,
+                '',
+            ],
+            'only MAIL FROM' => [
+                $resolver,
+                new Environment('10.20.30.40', 'pass.spf.com', 'john@neutral.spf.com'),
+                Checker::FLAG_CHECK_MAILFROADDRESS,
+                Result::CODE_NEUTRAL,
+                Result::IDENTITY_MAILFROM,
+            ],
+            'only HELO' => [
+                $resolver,
+                new Environment('10.20.30.40', 'pass.spf.com', 'john@neutral.spf.com'),
+                Checker::FLAG_CHECK_HELODOMAIN,
+                Result::CODE_PASS,
+                Result::IDENTITY_HELO,
+            ],
+            'conclusive MAIL FROM' => [
+                $resolver,
+                new Environment('10.20.30.40', 'neutral.spf.com', 'john@pass.spf.com'),
+                $both,
+                Result::CODE_PASS,
+                Result::IDENTITY_MAILFROM,
+            ],
+            'HELO replaces MAIL FROM' => [
+                $resolver,
+                new Environment('10.20.30.40', 'pass.spf.com', 'john@neutral.spf.com'),
+                $both,
+                Result::CODE_PASS,
+                Result::IDENTITY_HELO,
+            ],
+            'HELO without SPF record' => [
+                $resolver,
+                new Environment('10.20.30.40', 'none.spf.com', 'john@neutral.spf.com'),
+                $both,
+                Result::CODE_NEUTRAL,
+                Result::IDENTITY_MAILFROM,
+            ],
+            'same domain' => [
+                $resolver,
+                new Environment('10.20.30.40', 'neutral.spf.com', 'john@neutral.spf.com'),
+                $both,
+                Result::CODE_NEUTRAL,
+                Result::IDENTITY_MAILFROM,
+            ],
+        ];
+    }
+
+    /**
+     * @dataProvider provideIdentityCases
+     */
+    public function testIdentity(Resolver $dnsResolver, Environment $environment, int $flags, string $expectedResultCode, string $expectedIdentity): void
+    {
+        $checker = new Checker($dnsResolver);
+        $actualResult = $checker->check($environment, $flags);
+        $this->assertSame($expectedResultCode, $actualResult->getCode());
+        $this->assertSame($expectedIdentity, $actualResult->getIdentity());
+    }
 }

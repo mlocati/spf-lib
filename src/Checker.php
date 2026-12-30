@@ -134,12 +134,12 @@ class Checker
 
     protected function checkHeloDomain(Environment $environment): Result
     {
-        return $this->startValidation($environment, $this->createHeloDomainCheckState($environment));
+        return $this->startValidation($environment, $this->createHeloDomainCheckState($environment))->setIdentity(Result::IDENTITY_HELO);
     }
 
     protected function checkMailFrom(Environment $environment): Result
     {
-        return $this->startValidation($environment, $this->createMailFromCheckState($environment));
+        return $this->startValidation($environment, $this->createMailFromCheckState($environment))->setIdentity(Result::IDENTITY_MAILFROM);
     }
 
     protected function startValidation(Environment $environment, State $state): Result
