@@ -201,7 +201,8 @@ class Checker
                     case Mechanism::QUALIFIER_FAIL:
                         return $this->buildFailResult($state, $domain, $record, $mechanism, Result::CODE_FAIL);
                     case Mechanism::QUALIFIER_SOFTFAIL:
-                        return $this->buildFailResult($state, $domain, $record, $mechanism, Result::CODE_SOFTFAIL);
+                        // exp applies only to fail: https://tools.ietf.org/html/rfc7208#section-6.2
+                        return Result::create(Result::CODE_SOFTFAIL, $mechanism);
                     case Mechanism::QUALIFIER_NEUTRAL:
                         return Result::create(Result::CODE_NEUTRAL, $mechanism);
                 }

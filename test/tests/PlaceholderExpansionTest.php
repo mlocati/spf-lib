@@ -53,216 +53,189 @@ class PlaceholderExpansionTest extends TestCase
         $recordDomain = 'spf.example.org';
 
         return [
-            // 0
-            [
+            '%{s}' => [
                 '%{s}',
                 [new Placeholder(Placeholder::ML_SENDER)],
                 $state,
                 $recordDomain,
                 'john-doe@sender.email.address.com',
             ],
-            // 1
-            [
+            '%{l}' => [
                 '%{l}',
                 [new Placeholder(Placeholder::ML_SENDER_LOCAL_PART)],
                 $state,
                 $recordDomain,
                 'john-doe',
             ],
-            // 2
-            [
+            '%{l-}' => [
                 '%{l-}',
                 [new Placeholder(Placeholder::ML_SENDER_LOCAL_PART, null, false, '-')],
                 $state,
                 $recordDomain,
                 'john.doe',
             ],
-            // 3
-            [
+            '%{lr}' => [
                 '%{lr}',
                 [new Placeholder(Placeholder::ML_SENDER_LOCAL_PART, null, true)],
                 $state,
                 $recordDomain,
                 'john-doe',
             ],
-            // 4
-            [
+            '%{lr-}' => [
                 '%{lr-}',
                 [new Placeholder(Placeholder::ML_SENDER_LOCAL_PART, null, true, '-')],
                 $state,
                 $recordDomain,
                 'doe.john',
             ],
-            // 5
-            [
+            '%{l1r-}' => [
                 '%{l1r-}',
                 [new Placeholder(Placeholder::ML_SENDER_LOCAL_PART, 1, true, '-')],
                 $state,
                 $recordDomain,
                 'john',
             ],
-            // 6
-            [
+            '%{o}' => [
                 '%{o}',
                 [new Placeholder(Placeholder::ML_SENDER_DOMAIN)],
                 $state,
                 $recordDomain,
                 'sender.email.address.com',
             ],
-            // 7
-            [
+            '%{d}' => [
                 '%{d}',
                 [new Placeholder(Placeholder::ML_DOMAIN)],
                 $state,
                 $recordDomain,
                 $recordDomain,
             ],
-            // 8
-            [
+            '%{d4}' => [
                 '%{d4}',
                 [new Placeholder(Placeholder::ML_DOMAIN, 4)],
                 $state,
                 $recordDomain,
                 $recordDomain,
             ],
-            // 9
-            [
+            '%{d3}' => [
                 '%{d3}',
                 [new Placeholder(Placeholder::ML_DOMAIN, 3)],
                 $state,
                 $recordDomain,
                 $recordDomain,
             ],
-            // 10
-            [
+            '%{d2}' => [
                 '%{d2}',
                 [new Placeholder(Placeholder::ML_DOMAIN, 2)],
                 $state,
                 $recordDomain,
                 'example.org',
             ],
-            // 11
-            [
+            '%{d1}' => [
                 '%{d1}',
                 [new Placeholder(Placeholder::ML_DOMAIN, 1)],
                 $state,
                 $recordDomain,
                 'org',
             ],
-            // 12
-            [
+            '%{dr}' => [
                 '%{dr}',
                 [new Placeholder(Placeholder::ML_DOMAIN, null, true)],
                 $state,
                 $recordDomain,
                 'org.example.spf',
             ],
-            // 13
-            [
+            '%{d2r}' => [
                 '%{d2r}',
                 [new Placeholder(Placeholder::ML_DOMAIN, 2, true)],
                 $state,
                 $recordDomain,
                 'example.spf',
             ],
-            // 14
-            [
+            '%{i} with IPv4' => [
                 '%{i}',
                 [new Placeholder(Placeholder::ML_IP)],
                 $state,
                 $recordDomain,
                 '10.20.30.40',
             ],
-            // 15
-            [
+            '%{i} with IPv6' => [
                 '%{i}',
                 [new Placeholder(Placeholder::ML_IP)],
                 $stateIPv6,
                 $recordDomain,
                 '1.2.3.4.a.b.c.d.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.a.b.1.2',
             ],
-            // 16
-            [
+            '%{p}' => [
                 '%{p}',
                 [new Placeholder(Placeholder::ML_IP_VALIDATED_DOMAIN)],
                 $state,
                 $recordDomain,
                 'resolved.sender.email.address.com',
             ],
-            // 17
-            [
+            '%{p2}' => [
                 '%{p2}',
                 [new Placeholder(Placeholder::ML_IP_VALIDATED_DOMAIN, 2)],
                 $state,
                 $recordDomain,
                 'address.com',
             ],
-            // 18
-            [
+            '%{pr}' => [
                 '%{pr}',
                 [new Placeholder(Placeholder::ML_IP_VALIDATED_DOMAIN, null, true)],
                 $state,
                 $recordDomain,
                 'com.address.email.sender.resolved',
             ],
-            // 19
-            [
+            '%{v} with IPv4' => [
                 '%{v}',
                 [new Placeholder(Placeholder::ML_IP_TYPE)],
                 $state,
                 $recordDomain,
                 'in-addr',
             ],
-            // 20
-            [
+            '%{v} with IPv6' => [
                 '%{v}',
                 [new Placeholder(Placeholder::ML_IP_TYPE)],
                 $stateIPv6,
                 $recordDomain,
                 'ip6',
             ],
-            // 21
-            [
+            '%{h}' => [
                 '%{h}',
                 [new Placeholder(Placeholder::ML_HELO_DOMAIN)],
                 clone $state,
                 $recordDomain,
                 'helo.sender.example.com',
             ],
-            // 22
-            [
+            '%{c} with IPv4' => [
                 '%{c}',
                 [new Placeholder(Placeholder::ML_SMTP_CLIENT_IP)],
                 $state,
                 $recordDomain,
                 '10.20.30.40',
             ],
-            // 23
-            [
+            '%{c} with IPv6' => [
                 '%{c}',
                 [new Placeholder(Placeholder::ML_SMTP_CLIENT_IP)],
                 $stateIPv6,
                 $recordDomain,
                 '1234:abcd::ab12',
             ],
-            // 24
-            [
+            '%{r}' => [
                 '%{r}',
                 [new Placeholder(Placeholder::ML_CHECKER_DOMAIN)],
                 $stateIPv6,
                 $recordDomain,
                 'name.domain.mta',
             ],
-            // 25
-            [
+            '%{r} without checker domain' => [
                 '%{r}',
                 [new Placeholder(Placeholder::ML_CHECKER_DOMAIN)],
                 new State\MailFromState(new Environment('', ''), FakeDnsResoler::create()),
                 $recordDomain,
                 Environment::UNKNOWN_CHECKER_DOMAIN,
             ],
-            // 26
-            [
+            '%{t}' => [
                 '%{t}',
                 [new Placeholder(Placeholder::ML_CURRENT_TIMESTAMP)],
                 new State\MailFromState(new Environment('', ''), FakeDnsResoler::create()),
@@ -270,8 +243,7 @@ class PlaceholderExpansionTest extends TestCase
                 '/^\d{' . strlen((string) time()) . '}$/',
                 true,
             ],
-            // 27
-            [
+            'placeholders and literals' => [
                 '%{ir}.%{v}._spf.%{d2}%%',
                 [
                     new Placeholder(Placeholder::ML_IP, null, true),
@@ -285,32 +257,28 @@ class PlaceholderExpansionTest extends TestCase
                 $recordDomain,
                 '40.30.20.10.in-addr._spf.example.org%',
             ],
-            // 28
-            [
+            'escaped literals' => [
                 '%%%-%_%%_%%%_%%%%_%%-1aZz!~',
                 [new LiteralString('%%%-%_%%_%%%_%%%%_%%-1aZz!~')],
                 $state,
                 $recordDomain,
                 '%%20 %_% %%_%-1aZz!~',
             ],
-            // 29
-            [
+            'lowest literal char' => [
                 chr(0x21),
                 [new LiteralString('!')],
                 $state,
                 $recordDomain,
                 '!',
             ],
-            // 30
-            [
+            'highest literal char' => [
                 chr(0x7E),
                 [new LiteralString('~')],
                 $state,
                 $recordDomain,
                 '~',
             ],
-            // 31
-            [
+            '%{ir} with IPv6' => [
                 '%{ir}',
                 [new Placeholder(Placeholder::ML_IP, null, true)],
                 $stateIPv6,
