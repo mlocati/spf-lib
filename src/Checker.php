@@ -441,7 +441,7 @@ class Checker
         $result = Result::create($failCode, $matchedMechanism);
         foreach ($record->getModifiers() as $modifier) {
             if (!$modifier instanceof Modifier\ExpModifier) {
-                break;
+                continue;
             }
             try {
                 $targetDomain = $this->expandDomainSpec($state, $domain, $modifier->getDomainSpec(), false);
